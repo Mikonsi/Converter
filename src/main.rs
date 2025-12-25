@@ -3,7 +3,7 @@ use clap::Parser;
 #[derive(Parser)]
 #[command(author, version, about, long_about= None)]
 struct Args {
-    amount : f64,
+    amount : f32,
     unit : String,
     target : String,
 }
@@ -21,12 +21,22 @@ fn main() {
     // Validation:
     const TEMP_UNITS: [&str; 3] = ["C", "T", "K"];
     const WEIGHT_UNITS: [&str; 7] = ["KG", "G", "MG", "T", "OZ", "LBS", "S"];
+    const DISTANCE_UNITS: [&str; 7] = ["KM", "M", "CM", "MM", "FT", "IN", "MI"];
+    const TIME_UNITS: [&str; 5] = ["SECONDS", "MINUTES", "HOURS", "DAYS", "YEARS"];
+    
 
     if TEMP_UNITS.contains(&unit.as_str()) && ! TEMP_UNITS.contains(&target.as_str()) {
         panic!("Incompatible Types");
     };
     if WEIGHT_UNITS.contains(&unit.as_str()) && ! WEIGHT_UNITS.contains(&target.as_str()) {
         panic!("Incompatible Type");
+    };
+    if DISTANCE_UNITS.contains(&unit.as_str()) && ! DISTANCE_UNITS.contains(&target.as_str()) {
+        panic!("Incompatiable Types");
+    };
+
+    if TIME_UNITS.contains(&unit.as_str()) && ! TIME_UNITS.contains(&target.as_str()) {
+        panic!("Incompatiable Types");
     };
     
 
@@ -47,6 +57,22 @@ fn main() {
         "LBS" =>Measurments::Weight( Weights::LBS(amount)),
         "S" => Measurments::Weight(Weights::S(amount)),
 
+        // Distances:
+        "KM" => Measurments::Distance(Distances::KM(amount)),
+        "M" => Measurments::Distance(Distances::M(amount)),
+        "CM" => Measurments::Distance(Distances::CM(amount)),
+        "MM" => Measurments::Distance(Distances::MM(amount)),
+        "FT" => Measurments::Distance(Distances::FT(amount)),
+        "IN" => Measurments::Distance(Distances::IN(amount)),
+        "MI" => Measurments::Distance(Distances::MI(amount)),
+
+        // Time Units:
+        "SECONDS" => Measurments::Time(Times::SECONDS(amount)),
+        "MINUTES" => Measurments::Time(Times::MINUTES(amount)),
+        "HOURS" => Measurments::Time(Times::HOURS(amount)),
+        "DAYS" => Measurments::Time(Times::DAYS(amount)),
+        "YEARS" => Measurments::Time(Times::YEARS(amount)),
+    
         //Panic
         _ => panic!("Invalid type: {}", unit), 
         };
@@ -62,28 +88,48 @@ fn main() {
 enum Measurments {
     Temp(Temps),
     Weight(Weights),
+    Distance(Distances),
+    Time(Times)
 }
 
 enum Temps {
-    C(f64), 
-    F(f64),
-    K(f64),
+    C(f32), 
+    F(f32),
+    K(f32),
 }
 
 enum Weights {
-    T(f64),
-    KG(f64),
-    G(f64),
-    MG(f64),
-    OZ(f64),
-    LBS(f64),
-    S(f64)
+    T(f32),
+    KG(f32),
+    G(f32),
+    MG(f32),
+    OZ(f32),
+    LBS(f32),
+    S(f32)
+}
+
+enum Distances {
+    KM(f32),
+    M(f32),
+    CM(f32),
+    MM(f32),
+    FT(f32),
+    IN(f32),
+    MI(f32),
+}
+
+enum Times {
+    SECONDS(f32),
+    MINUTES(f32),
+    HOURS(f32),
+    DAYS(f32),
+    YEARS(f32),
 }
 
 
 // Conversion Function:
 impl Measurments { 
-    fn convert_to(&self, target: &str) -> f64 {
+    fn convert_to(&self, target: &str) -> f32 {
         // Converts to base unit:
         let as_base = match self {
 
@@ -105,9 +151,27 @@ impl Measurments {
                 Weights::S(val) => val * 6.35,
                 },
 
-            // Panic
-            // &_ => panic!("Incorrect unit type"),
-        };
+            // Distances:
+            Measurments::Distance(d) => match d {
+                Distances::KM(val) => *val,
+                Distances::M(val) => val/1000.0,
+                Distances::MM(val) => val / 1000000.0,
+                Distances::CM(val) => val / 100000.0,
+                Distances::FT(val) => val / 3280.84,
+                Distances::IN(val) => val / 39370.1,
+                Distances::MI(val) => val * 1.60934,
+            }
+
+            //Times
+            Measurments::Time(time) => match time {
+                Times::DAYS(val) => *val,
+                Times::SECONDS(val) => val / 86400.0,
+                Times::MINUTES(val) => val / 1440.0,
+                Times::HOURS(val) => val / 24.0,
+                Times::YEARS(val) => val * 365.0
+            }
+         
+          };
 
         // Converts to target unit
         let converted_val = match target {
@@ -125,6 +189,23 @@ impl Measurments {
             "OZ" => as_base * 35.274,
             "LBS" => as_base * 2.2046,
             "S" => as_base * (1.0/6.35),
+
+            // Distances:
+            "KM" => as_base,
+            "M"  => as_base * 1000.0,
+            "CM" => as_base * 1000000.0,
+            "MM" => as_base * 100000.0,
+            "FT" => as_base * 3280.84,
+            "IN" => as_base * 39370.1,
+            "MI" => as_base / 1.60934,
+
+            // Times:
+            "SECONDS" => as_base * 86400.0,
+            "MINUTES" => as_base * 1440.0,
+            "HOURS" => as_base * 24.0, 
+            "DAYS" => as_base,
+            "YEARS" => as_base / 365.0,
+
             // Panic
             &_ => panic!("Incorrect target type"), 
         };
