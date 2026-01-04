@@ -19,12 +19,13 @@ fn main() {
     println!("Tests Args: \nAmount: {} \nUnit: {} \nTarget: {} ", amount, unit, target);
 
     // Validation:
-    const TEMP_UNITS: [&str; 3] = ["C", "T", "K"];
+    const TEMP_UNITS: [&str; 3] = ["C", "F", "K"];
     const WEIGHT_UNITS: [&str; 7] = ["KG", "G", "MG", "T", "OZ", "LBS", "S"];
     const DISTANCE_UNITS: [&str; 7] = ["KM", "M", "CM", "MM", "FT", "IN", "MI"];
     const TIME_UNITS: [&str; 5] = ["SECONDS", "MINUTES", "HOURS", "DAYS", "YEARS"];
     
 
+    // Validating inputs
     if TEMP_UNITS.contains(&unit.as_str()) && ! TEMP_UNITS.contains(&target.as_str()) {
         panic!("Incompatible Types");
     };
@@ -38,6 +39,11 @@ fn main() {
     if TIME_UNITS.contains(&unit.as_str()) && ! TIME_UNITS.contains(&target.as_str()) {
         panic!("Incompatiable Types");
     };
+
+    // TODO:
+    // Repeat validation logic except if both original and target are in the same list, then the match logic occcurs
+    // This way, short forms can be re-used. Also add multple options:
+    // ex: day and days should both do the same thing.
     
 
     // Determining Type
